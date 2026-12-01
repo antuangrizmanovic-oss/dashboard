@@ -42,44 +42,45 @@ th:first-child,td:first-child{text-align:left;font-weight:600}th{background:#f8f
 <div class="card" style="overflow-x:auto"><table id="tbl"></table></div>
 </div>
 <script>
-var ID="1LPJ4lbIqik3m_hlDEtsv-5VsFGB1ciUwvBVPY8Vt4vc",GID="275457672";
+// ВСТАВЬТЕ ВАШУ ССЫЛКУ ИЗ APPS SCRIPT НИЖЕ ВМЕСТО ТЕКСТА В КАВЫЧКАХ:
+var API_URL = "https://script.google.com/macros/library/d/1GuFLEKMu82y1VY1Ewntwae0Q7fXxzDysySiplqXnBxkd4HGNJLGuOT6U/1";
+
 var data={},sum={},city="ALL",per="";
-function item(a,i){return a&&i<a.length?a.slice(i,i+1).pop():null;}
-function txt(c){if(!c)return"";return String(c.f!==undefined&&c.f!==null?c.f:(c.v!==undefined&&c.v!==null?c.v:"")).trim();}
-function num(c){if(!c)return 0;if(typeof c.v==="number")return c.v;var n=parseFloat(txt(c).replace(/\s+/g,"").replace("₽","").replace("%","").replace(",","."));return isNaN(n)?0:n;}
+function g(a,i){return a&&i<a.length?a.slice(i,i+1).join(""):"";}
+function num(v){var n=parseFloat(String(v||"").replace(/\s+/g,"").replace("₽","").replace("%","").replace(",","."));return isNaN(n)?0:n;}
 function rub(n){return Math.round(n).toLocaleString("ru-RU")+" ₽";}
 function load(){
 document.getElementById("err").style.display="none";
-document.getElementById("st").textContent="Подключение к Google Таблице...";
-var old=document.getElementById("gs");if(old)old.remove();
-var s=document.createElement("script");s.id="gs";
-s.src="https://google.com"+ID+"/gviz/tq?gid="+GID+"&tqx=responseHandler:onData&_="+Date.now();
-s.onerror=function(){document.getElementById("err").style.display="block";document.getElementById("err").textContent="Браузер заблокировал запрос к Google. Попробуйте открыть с VPN или в другом браузере.";document.getElementById("st").textContent="Ошибка сети";};
-document.body.appendChild(s);
+document.getElementById("st").textContent="Получение данных из таблицы...";
+fetch(API_URL).then(function(r){return r.json();}).then(function(m){
+parse(m);
+}).catch(function(){
+document.getElementById("err").style.display="block";
+document.getElementById("err").textContent="Ошибка загрузки. Проверьте, что вставлена правильная ссылка /exec и в Apps Script выбран доступ «Все».";
+document.getElementById("st").textContent="Ошибка";
+});
 }
-window.onData=function(res){
-if(!res||res.status==="error"){document.getElementById("err").style.display="block";document.getElementById("err").textContent="Google Таблица вернула ошибку доступа.";return;}
-var rows=res.table.rows;
+function parse(m){
 data={"Магнитогорск":[],"Челябинск":[]};sum={};var sec=null,inS=false;
-for(var i=0;i<rows.length;i++){
-var r=item(rows,i),c=r?r.c:null,a=txt(item(c,0)),b=txt(item(c,1));
+for(var i=0;i<m.length;i++){
+var row=m.slice(i,i+1).pop(),a=String(g(row,0)).trim(),b=String(g(row,1)).trim();
 if(!a)continue;
 if(a=="Магнитогорск"&&b&&isNaN(Number(b.replace(/\s/g,"")))){sec="Магнитогорск";inS=false;per=b;continue;}
 if(a=="Челябинск"&&b&&isNaN(Number(b.replace(/\s/g,"")))){sec="Челябинск";inS=false;continue;}
 if(a=="Город"){sec=null;inS=true;continue;}
 if(inS&&(a=="Магнитогорск"||a=="Челябинск"||a=="ИТОГО")){
-sum[a]={calls:num(item(c,1)),leads:num(item(c,5)),sales:num(item(c,6)),conv:txt(item(c,7)),rev:num(item(c,8)),exp:num(item(c,9))};continue;
+sum[a]={calls:num(g(row,1)),leads:num(g(row,5)),sales:num(g(row,6)),conv:g(row,7),rev:num(g(row,8)),exp:num(g(row,9))};continue;
 }
 if(sec){
 if(a=="Источник"||a=="ИТОГО"||a.indexOf("Сентябрь")!=-1||a.indexOf("Август")!=-1||a.indexOf("Диспетчерская")!=-1){if(a=="ИТОГО")sec=null;continue;}
-var cl=num(item(c,1)),rv=num(item(c,8)),ex=num(item(c,9));
-if(cl>0||rv>0||ex>0)data[sec].push({s:a.replace(/\n/g," "),cl:cl,co:num(item(c,3)),sp:num(item(c,4)),ld:num(item(c,5)),sl:num(item(c,6)),cv:txt(item(c,7)),rv:rv,ex:ex,ca:txt(item(c,10))});
+var cl=num(g(row,1)),rv=num(g(row,8)),ex=num(g(row,9));
+if(cl>0||rv>0||ex>0)data[sec].push({s:a.replace(/\n/g," "),cl:cl,co:num(g(row,3)),sp:num(g(row,4)),ld:num(g(row,5)),sl:num(g(row,6)),cv:g(row,7),rv:rv,ex:ex,ca:g(row,10)});
 }
 }
 if(per)document.getElementById("ttl").textContent="📊 Эффективность рекламы • "+per;
 document.getElementById("st").textContent="Обновлено: "+new Date().toLocaleTimeString();
 draw();
-};
+}
 function setCity(c){
 city=c;var bs=document.querySelectorAll(".btns button");
 for(var i=0;i<bs.length;i++)if(bs.item(i).id)bs.item(i).className=bs.item(i).id=="b-"+c?"act":"";
@@ -90,7 +91,7 @@ var list=[];
 if(city!="ALL")list=data[city]||[];
 else{
 var mp={},cs=["Магнитогорск","Челябинск"];
-for(var c=0;c<2;c++){var arr=data[item(cs,c)]||[];for(var i=0;i<arr.length;i++){var x=item(arr,i);
+for(var c=0;c<2;c++){var arr=data[g(cs,c)]||[];for(var i=0;i<arr.length;i++){var x=arr.slice(i,i+1).pop();
 if(!mp[x.s])mp[x.s]={s:x.s,cl:x.cl,co:x.co,sp:x.sp,ld:x.ld,sl:x.sl,rv:x.rv,ex:x.ex};
 else{mp[x.s].cl+=x.cl;mp[x.s].co+=x.co;mp[x.s].sp+=x.sp;mp[x.s].ld+=x.ld;mp[x.s].sl+=x.sl;mp[x.s].rv+=x.rv;mp[x.s].ex+=x.ex;}
 }}
@@ -107,9 +108,9 @@ document.getElementById("kpis").innerHTML=
 '<div class="card"><div class="kt">Конверсия</div><div class="kv">'+tCv+'</div><div class="ks">Из '+tLd+' заявок</div></div>'+
 '<div class="card"><div class="kt">Звонки</div><div class="kv">'+tCl+'</div><div class="ks">Цена звонка: '+(tCl>0?rub(tEx/tCl):"—")+'</div></div>';
 var mxM=1,mxC=1;
-for(var i=0;i<list.length;i++){var o=item(list,i);if(o.rv>mxM)mxM=o.rv;if(o.ex>mxM)mxM=o.ex;if(o.cl>mxC)mxC=o.cl;}
+for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop();if(o.rv>mxM)mxM=o.rv;if(o.ex>mxM)mxM=o.ex;if(o.cl>mxC)mxC=o.cl;}
 var h1="",h2="",tb="";
-for(var i=0;i<list.length;i++){var o=item(list,i);
+for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop();
 h1+='<div class="brow"><div class="blbl"><span>'+o.s+'</span><span><b style="color:#059669">'+rub(o.rv)+'</b> / <span style="color:#dc2626">'+rub(o.ex)+'</span></span></div>'+
 '<div class="trk"><div class="fl" style="width:'+(o.rv/mxM*100)+'%;background:#10b981"></div></div>'+
 '<div class="trk" style="height:5px"><div class="fl" style="width:'+(o.ex/mxM*100)+'%;background:#ef4444"></div></div></div>';
