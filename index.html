@@ -96,8 +96,8 @@
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
         th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
         th { background-color: #f8fafc; color: var(--muted); font-weight: 600; }
-        #status { color: var(--muted); font-size: 14px; margin-top: 4px; }
-        .error { color: #ef4444 !important; font-weight: 600; }
+        #status { color: var(--muted); font-size: 14px; margin-top: 6px; }
+        .error { color: #dc2626 !important; font-weight: 600; background: #fee2e2; padding: 8px 12px; border-radius: 6px; display: inline-block; }
         @media (max-width: 600px) { .charts-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -150,6 +150,7 @@
     let catCols = [];
     let barChartInstance = null;
     let doughnutChartInstance = null;
+    let loadTimeout = null;
 
     function parseNumber(val) {
         if (typeof val === 'number') return val;
@@ -161,7 +162,13 @@
     function loadData() {
         const statusEl = document.getElementById('status');
         statusEl.className = '';
-        statusEl.textContent = 'Загрузка данных из Google Таблицы...';
+        statusEl.textContent = 'Подключение к Google Таблице...';
+
+        clearTimeout(loadTimeout);
+        loadTimeout = setTimeout(() => {
+            statusEl.className = 'error';
+            statusEl.textContent = 'Таймаут: Google Таблица не ответила. Проверьте, что в настройках доступа таблицы выбрано «Все, у кого есть ссылка — Читатель».';
+        }, 8000);
 
         const oldScript = document.getElementById('gviz-script');
         if (oldScript) oldScript.remove();
@@ -170,42 +177,46 @@
         script.id = 'gviz-script';
         script.src = `https://google.com{SHEET_ID}/gviz/tq?gid=${GID}&tqx=responseHandler:handleSheetData&_=${Date.now()}`;
         script.onerror = function() {
+            clearTimeout(loadTimeout);
             statusEl.className = 'error';
-            statusEl.textContent = 'Ошибка соединения с Google Таблицами. Проверьте интернет или блокировщики рекламы.';
+            statusEl.textContent = 'Ошибка сети при обращении к Google Таблицам.';
         };
         document.body.appendChild(script);
     }
 
     window.handleSheetData = function(response) {
+        clearTimeout(loadTimeout);
         const statusEl = document.getElementById('status');
+
         if (!response || response.status === 'error') {
             statusEl.className = 'error';
-            statusEl.textContent = 'Нет доступа к таблице! Откройте доступ: «Все, у кого есть ссылка — Читатель».';
+            statusEl.textContent = 'Доступ запрещён! Откройте в Google Таблице: Настройки доступа -> Все, у кого есть ссылка -> Читатель.';
             return;
         }
 
         const table = response.table;
-        headers = table.cols.map((c, idx) => (c.label || `Столбец ${idx + 1}`).trim());
+        headers = table.cols.map((c, idx) => (c.label || ('Столбец ' + (idx + 1))).trim());
+
         rawData = table.rows.map(r => {
             const obj = {};
             headers.forEach((h, idx) => {
                 const cell = r.c[idx];
-                obj[h] = cell ? (cell.f !== undefined ? cell.f : cell.v) : '';
-                obj[`_raw_${h}`] = cell ? cell.v : '';
+                obj[h] = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : '';
+                obj['__raw_' + h] = cell ? cell.v : '';
             });
             return obj;
         });
 
         if (rawData.length === 0) {
             statusEl.className = 'error';
-            statusEl.textContent = 'В выбранном листе таблицы нет данных.';
+            statusEl.textContent = 'Лист таблицы пуст.';
             return;
         }
 
         detectColumns();
         setupControls();
         renderDashboard();
-        statusEl.textContent = `Обновлено: ${new Date().toLocaleTimeString()} • Записей: ${rawData.length}`;
+        statusEl.textContent = 'Обновлено: ' + new Date().toLocaleTimeString() + ' • Записей: ' + rawData.length;
     };
 
     function detectColumns() {
@@ -216,7 +227,7 @@
             let numCount = 0;
             let nonEmpty = 0;
             rawData.slice(0, 30).forEach(row => {
-                const val = row[`_raw_${col}`];
+                const val = row['__raw_' + col];
                 if (val !== null && val !== undefined && String(val).trim() !== '') {
                     nonEmpty++;
                     if (!isNaN(parseNumber(val))) numCount++;
@@ -256,7 +267,7 @@
         `;
 
         numCols.slice(0, 3).forEach(col => {
-            const sum = rawData.reduce((acc, row) => acc + (parseNumber(row[`_raw_${col}`]) || 0), 0);
+            const sum = rawData.reduce((acc, row) => acc + (parseNumber(row['__raw_' + col]) || 0), 0);
             kpiGrid.innerHTML += `
                 <div class="kpi-card">
                     <div class="kpi-title">Сумма: ${col}</div>
@@ -266,21 +277,19 @@
         });
 
         const selectedCat = document.getElementById('catSelect').value;
-        const selectedNum = document.getElementById('numSelect').value;
-
-        if (selectedCat && selectedNum) {
-            const grouped = {};
-            rawData.forEach(row => {
-                const key = row[selectedCat] || 'Без категории';
-                const val = parseNumber(row[`_raw_${selectedNum}`]) || 0;
-                grouped[key] = (grouped[key] || 0) + val;
-            });
-
-            const sortedEntries = Object.entries(grouped)
-                .sort((a, b) => b - a)
+const selectedNum = document.getElementById('numSelect').value;
+if (selectedCat && selectedNum) {
+const grouped = {};
+rawData.forEach(row => {
+const key = row[selectedCat] || 'Без категории';
+const val = parseNumber(row['_raw' + selectedNum]) || 0;
+grouped[key] = (grouped[key] || 0) + val;
+});
+const sortedEntries = Object.entries(grouped)
+.sort((a, b) => b[1] - a[1])
 .slice(0, 12);
-const labels = sortedEntries.map(e => e);
-const values = sortedEntries.map(e => e);
+const labels = sortedEntries.map(item => item[0]);
+const values = sortedEntries.map(item => item[1]);
 const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#64748b'];
 if (barChartInstance) barChartInstance.destroy();
 barChartInstance = new Chart(document.getElementById('barChart'), {
@@ -288,13 +297,13 @@ type: 'bar',
 data: {
 labels: labels,
 datasets: [{
-label: ${selectedNum} по (${selectedCat}),
+label: selectedNum + ' по (' + selectedCat + ')',
 data: values,
 backgroundColor: '#3b82f6',
 borderRadius: 6
 }]
 },
-options: { responsive: true, plugins: { legend: { display: true } } }
+options: { responsive: true }
 });
 if (doughnutChartInstance) doughnutChartInstance.destroy();
 doughnutChartInstance = new Chart(document.getElementById('doughnutChart'), {
@@ -309,7 +318,7 @@ backgroundColor: colors
 options: {
 responsive: true,
 plugins: {
-title: { display: true, text: Доли: ${selectedNum} }
+title: { display: true, text: 'Доли: ' + selectedNum }
 }
 }
 });
@@ -318,11 +327,11 @@ renderTable();
 }
 function renderTable() {
 const table = document.getElementById('dataTable');
-let html = '' + headers.map(h => <th>${h}</th>).join('') + '';
+let html = '' + headers.map(h => '' + h + '').join('') + '';
 rawData.slice(0, 50).forEach(row => {
-html += '' + headers.map(h => <td>${row[h] ?? ''}</td>).join('') + '';
+html += '' + headers.map(h => '' + (row[h] ?? '') + '').join('') + '';
 });
 html += '';
 table.innerHTML = html;
 }
-loadData();
+window.addEventListener('DOMContentLoaded', loadData);
