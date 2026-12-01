@@ -19,8 +19,6 @@ header{display:flex;justify-content:space-between;align-items:flex-start;margin-
 .seg button.act{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .btn-refresh{background:var(--text);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
 .btn-refresh:hover{opacity:.9}
-
-/* KPI Grid */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px}
 .kpi{background:var(--card);padding:20px;border-radius:16px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -31,16 +29,12 @@ header{display:flex;justify-content:space-between;align-items:flex-start;margin-
 .kb-blue{background:var(--accent-soft);color:var(--accent)}
 .kv{font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px}
 .ks{font-size:12px;color:var(--muted)}
-
-/* Insights */
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px}
 .ins-card{background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px}
 .ins-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .ins-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
 .ins-val{font-size:15px;font-weight:700;margin-top:2px}
 .ins-sub{font-size:12px;color:var(--muted)}
-
-/* Charts */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px;margin-bottom:20px}
 .card{background:var(--card);padding:22px;border-radius:16px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px}
@@ -53,8 +47,6 @@ header{display:flex;justify-content:space-between;align-items:flex-start;margin-
 .bval{color:var(--muted);font-size:12px}
 .trk{background:#f1f5f9;height:9px;border-radius:99px;overflow:hidden;margin-bottom:3px}
 .fl{height:100%;border-radius:99px;transition:width .4s ease}
-
-/* Table */
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
 th,td{text-align:right;padding:12px 14px;border-bottom:1px solid var(--border)}
@@ -128,8 +120,7 @@ tr:hover td{background:#f8fafc}
 </div>
 
 <script>
-// ВСТАВЬТЕ ВАШУ ССЫЛКУ /exec НИЖЕ:
-var API_URL = "https://script.google.com/macros/s/AKfycbw7taZqVYJ-bwIWzoqyHXZBbCFfHIkahNNbPAiJEDSMeEeM4A9dqdyojIPc-jKe_Su-/exec";
+var API_URL = "https://google.com";
 
 var allSheets = {}, sheetNames = [], activeSheet = "";
 var data = {}, sum = {}, city = "ALL", chType = "ALL", per = "";
@@ -161,7 +152,7 @@ function load() {
     parse(allSheets[activeSheet]);
   }).catch(function() {
     document.getElementById("err").style.display = "block";
-    document.getElementById("err").textContent = "Не удалось получить данные. Проверьте ссылку /exec в коде.";
+    document.getElementById("err").textContent = "Не удалось получить данные из Google Таблицы.";
     document.getElementById("st").textContent = "Ошибка соединения";
   });
 }
@@ -200,7 +191,6 @@ function parse(m) {
 
     if (!rawA) continue;
 
-    // Проверка заголовка блока города ("Магнитогорск\nОктябрь" или в двух столбцах)
     if (firstLine === "Магнитогорск" && (secondLine || (colB && isNaN(Number(colB.replace(/\s/g, "")))))) {
       sec = "Магнитогорск";
       inS = false;
@@ -214,12 +204,11 @@ function parse(m) {
       continue;
     }
 
-// Нижний сводный блок
-if (firstLine === "Город") {
-sec = null;
-inS = true;
-continue;
-}
+    if (firstLine === "Город") {
+      sec = null;
+      inS = true;
+      continue;
+    }
 if (inS && (firstLine === "Магнитогорск" || firstLine === "Челябинск" || firstLine === "ИТОГО")) {
 sum[firstLine] = {
 calls: num(g(row, 1)),
@@ -302,7 +291,6 @@ rawList.push(o);
 }
 }
 }
-// Фильтр по типу канала
 var list = [];
 for (var i = 0; i < rawList.length; i++) {
 var it = rawList.slice(i, i + 1).pop();
@@ -311,7 +299,6 @@ if (chType === "TEL" && it.tp.indexOf("телефон") === -1) continue;
 list.push(it);
 }
 list.sort(function(a, b) { return b.rv - a.rv; });
-// Считаем KPI (если выбран фильтр каналов — считаем по отфильтрованным, иначе берём ИТОГО с учётом диспетчера)
 var sm = (chType === "ALL") ? sum[city === "ALL" ? "ИТОГО" : city] : null;
 var tCl = sm ? sm.calls : 0, tLd = sm ? sm.leads : 0, tSl = sm ? sm.sales : 0, tRv = sm ? sm.rev : 0, tEx = sm ? sm.exp : 0;
 if (!sm) {
@@ -330,7 +317,6 @@ document.getElementById("kpis").innerHTML =
 'Чистый валВыр − Расх' + rub(profit) + 'Цена продажи (CAC): ' + (tSl > 0 ? rub(tEx / tSl) : "—") + '' +
 'ПродажиКонв. ' + tCv + '' + tSl + ' шт.Из ' + tLd + ' продажных заявок' +
 'Всего звонковЛид ' + (tCl > 0 ? pct(tLd / tCl * 100) : '0%') + '' + tCl + 'Цена звонка: ' + (tCl > 0 ? rub(tEx / tCl) : "—") + '';
-// Инсайты
 if (list.length > 0) {
 var topRev = list.slice(0, 1).pop();
 var bestRoi = null, bestRoiVal = -999;
@@ -349,7 +335,6 @@ document.getElementById("insights").innerHTML =
 } else {
 document.getElementById("insights").innerHTML = "";
 }
-// Графики
 var mxM = 1, mxC = 1;
 for (var i = 0; i < list.length; i++) {
 var o = list.slice(i, i + 1).pop();
