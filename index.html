@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Аналитический дашборд</title>
+    <title>Фин отчет по рекламе и звонкам</title>
     <script src="https://jsdelivr.net"></script>
     <style>
         :root {
-            --bg: #f4f6f9;
+            --bg: #f1f5f9;
             --card: #ffffff;
-            --text: #1e293b;
+            --text: #0f172a;
             --muted: #64748b;
-            --primary: #3b82f6;
+            --primary: #2563eb;
+            --green: #10b981;
+            --red: #ef4444;
             --border: #e2e8f0;
         }
         body {
@@ -21,62 +23,67 @@
             margin: 0;
             padding: 20px;
         }
-        .container { max-width: 1200px; margin: 0 auto; }
+        .container { max-width: 1280px; margin: 0 auto; }
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 12px;
         }
         h1 { margin: 0; font-size: 24px; }
-        button {
+        .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .city-btn {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.15s;
+        }
+        .city-btn.active {
             background: var(--primary);
             color: white;
+            border-color: var(--primary);
+        }
+        .refresh-btn {
+            background: #0f172a;
+            color: white;
             border: none;
-            padding: 10px 16px;
+            padding: 9px 16px;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 500;
-        }
-        button:hover { opacity: 0.9; }
-        .controls {
-            display: flex;
-            gap: 16px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-            background: var(--card);
-            padding: 16px;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-        .control-group { display: flex; flex-direction: column; gap: 6px; min-width: 200px; }
-        label { font-size: 13px; color: var(--muted); font-weight: 600; }
-        select {
-            padding: 8px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
             font-size: 14px;
-            background: white;
         }
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
             margin-bottom: 24px;
         }
         .kpi-card {
             background: var(--card);
-            padding: 20px;
+            padding: 18px;
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-        .kpi-title { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-        .kpi-value { font-size: 26px; font-weight: 700; color: var(--text); }
+        .kpi-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600; }
+        .kpi-value { font-size: 24px; font-weight: 700; }
+        .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
         .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
             gap: 20px;
             margin-bottom: 24px;
         }
@@ -86,6 +93,7 @@
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
+        .chart-title { font-size: 16px; font-weight: 600; margin: 0 0 14px 0; }
         .table-card {
             background: var(--card);
             padding: 20px;
@@ -93,11 +101,20 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             overflow-x: auto;
         }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+        th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        th:first-child, td:first-child { text-align: left; font-weight: 600; }
         th { background-color: #f8fafc; color: var(--muted); font-weight: 600; }
-        #status { color: var(--muted); font-size: 14px; margin-top: 6px; }
-        .error { color: #dc2626 !important; font-weight: 600; background: #fee2e2; padding: 8px 12px; border-radius: 6px; display: inline-block; }
+        tr:hover { background-color: #f8fafc; }
+        .badge {
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-rec { background: #dbeafe; color: #1d4ed8; }
+        .badge-tel { background: #f1f5f9; color: #475569; }
+        .error-box { background: #fee2e2; color: #b91c1c; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 500; display: none; }
         @media (max-width: 600px) { .charts-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -106,36 +123,34 @@
 <div class="container">
     <header>
         <div>
-            <h1>📊 Аналитический дашборд</h1>
-            <div id="status">Загрузка данных из Google Таблицы...</div>
+            <h1 id="pageTitle">📊 Эффективность рекламных источников</h1>
+            <div class="subtitle" id="status">Загрузка отчёта из Google Таблицы...</div>
         </div>
-        <button onclick="loadData()">🔄 Обновить данные</button>
+        <div class="toolbar">
+            <button class="city-btn active" data-city="ALL" onclick="selectCity('ALL')">Все города</button>
+            <button class="city-btn" data-city="Магнитогорск" onclick="selectCity('Магнитогорск')">Магнитогорск</button>
+            <button class="city-btn" data-city="Челябинск" onclick="selectCity('Челябинск')">Челябинск</button>
+            <button class="refresh-btn" onclick="loadData()">🔄 Обновить</button>
+        </div>
     </header>
 
-    <div class="controls" id="controls" style="display:none;">
-        <div class="control-group">
-            <label for="catSelect">Категория (группировка)</label>
-            <select id="catSelect" onchange="renderDashboard()"></select>
-        </div>
-        <div class="control-group">
-            <label for="numSelect">Числовой показатель</label>
-            <select id="numSelect" onchange="renderDashboard()"></select>
-        </div>
-    </div>
+    <div class="error-box" id="errorBox"></div>
 
     <div class="kpi-grid" id="kpiGrid"></div>
 
-    <div class="charts-grid" id="chartsGrid" style="display:none;">
+    <div class="charts-grid" id="chartsGrid">
         <div class="chart-card">
-            <canvas id="barChart"></canvas>
+            <h3 class="chart-title">Выручка и Расходы по источникам (₽)</h3>
+            <canvas id="revChart"></canvas>
         </div>
         <div class="chart-card">
-            <canvas id="doughnutChart"></canvas>
+            <h3 class="chart-title">Воронка: Звонки → Заявки → Продажи</h3>
+            <canvas id="funnelChart"></canvas>
         </div>
     </div>
 
-    <div class="table-card" id="tableCard" style="display:none;">
-        <h3 style="margin-top:0;">Исходные данные (первые 50 строк)</h3>
+    <div class="table-card">
+        <h3 class="chart-title" id="tableTitle">Детализация по источникам</h3>
         <table id="dataTable"></table>
     </div>
 </div>
@@ -144,194 +159,215 @@
     const SHEET_ID = "1LPJ4lbIqik3m_hlDEtsv-5VsFGB1ciUwvBVPY8Vt4vc";
     const GID = "275457672";
 
-    let rawData = [];
-    let headers = [];
-    let numCols = [];
-    let catCols = [];
-    let barChartInstance = null;
-    let doughnutChartInstance = null;
-    let loadTimeout = null;
+    let parsedCities = {};
+    let summaryCities = {};
+    let reportPeriod = "";
+    let currentCity = "ALL";
+    let revChartInstance = null;
+    let funnelChartInstance = null;
 
-    function parseNumber(val) {
-        if (typeof val === 'number') return val;
-        if (val === null || val === undefined || val === '') return NaN;
-        const cleaned = String(val).replace(/\s+/g, '').replace(',', '.');
-        return Number(cleaned);
+    function toNum(cell) {
+        if (!cell) return 0;
+        if (typeof cell.v === 'number') return cell.v;
+        const str = String(cell.f || cell.v || '').replace(/\s+/g, '').replace('₽', '').replace('%', '').replace(',', '.');
+        const n = parseFloat(str);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function toStr(cell) {
+        if (!cell) return '';
+        return String(cell.f !== undefined && cell.f !== null ? cell.f : (cell.v ?? '')).trim();
+    }
+
+    function fmtRub(num) {
+        return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function fmtInt(num) {
+        return Math.round(num).toLocaleString('ru-RU');
     }
 
     function loadData() {
         const statusEl = document.getElementById('status');
-        statusEl.className = '';
-        statusEl.textContent = 'Подключение к Google Таблице...';
+        const errBox = document.getElementById('errorBox');
+        errBox.style.display = 'none';
+        statusEl.textContent = 'Загрузка актуальных цифр из Google Таблицы...';
 
-        clearTimeout(loadTimeout);
-        loadTimeout = setTimeout(() => {
-            statusEl.className = 'error';
-            statusEl.textContent = 'Таймаут: Google Таблица не ответила. Проверьте, что в настройках доступа таблицы выбрано «Все, у кого есть ссылка — Читатель».';
-        }, 8000);
-
-        const oldScript = document.getElementById('gviz-script');
-        if (oldScript) oldScript.remove();
+        const old = document.getElementById('gviz-script');
+        if (old) old.remove();
 
         const script = document.createElement('script');
         script.id = 'gviz-script';
-        script.src = `https://google.com{SHEET_ID}/gviz/tq?gid=${GID}&tqx=responseHandler:handleSheetData&_=${Date.now()}`;
-        script.onerror = function() {
-            clearTimeout(loadTimeout);
-            statusEl.className = 'error';
-            statusEl.textContent = 'Ошибка сети при обращении к Google Таблицам.';
+        script.src = `https://google.com{SHEET_ID}/gviz/tq?gid=${GID}&tqx=responseHandler:onSheetLoaded&_=${Date.now()}`;
+        script.onerror = () => {
+            errBox.style.display = 'block';
+            errBox.textContent = 'Не удалось подключиться к Google Таблицам. Проверьте интернет.';
         };
         document.body.appendChild(script);
     }
 
-    window.handleSheetData = function(response) {
-        clearTimeout(loadTimeout);
-        const statusEl = document.getElementById('status');
-
-        if (!response || response.status === 'error') {
-            statusEl.className = 'error';
-            statusEl.textContent = 'Доступ запрещён! Откройте в Google Таблице: Настройки доступа -> Все, у кого есть ссылка -> Читатель.';
+    window.onSheetLoaded = function(res) {
+        const errBox = document.getElementById('errorBox');
+        if (!res || res.status === 'error') {
+            errBox.style.display = 'block';
+            errBox.textContent = 'Ошибка доступа к таблице. Убедитесь, что открыт доступ по ссылке.';
             return;
         }
 
-        const table = response.table;
-        headers = table.cols.map((c, idx) => (c.label || ('Столбец ' + (idx + 1))).trim());
+        const rows = res.table.rows;
+        parsedCities = { 'Магнитогорск': [], 'Челябинск': [] };
+        summaryCities = {};
+        let activeSection = null;
+        let inSummaryBlock = false;
 
-        rawData = table.rows.map(r => {
-            const obj = {};
-            headers.forEach((h, idx) => {
-                const cell = r.c[idx];
-                obj[h] = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : '';
-                obj['__raw_' + h] = cell ? cell.v : '';
-            });
-            return obj;
-        });
+        rows.forEach(r => {
+            const c = r.c || [];
+            const colA = toStr(c[0]);
+            const colB = toStr(c[1]);
 
-        if (rawData.length === 0) {
-            statusEl.className = 'error';
-            statusEl.textContent = 'Лист таблицы пуст.';
-            return;
-        }
+            if (!colA) return;
 
-        detectColumns();
-        setupControls();
-        renderDashboard();
-        statusEl.textContent = 'Обновлено: ' + new Date().toLocaleTimeString() + ' • Записей: ' + rawData.length;
-    };
-
-    function detectColumns() {
-        numCols = [];
-        catCols = [];
-
-        headers.forEach(col => {
-            let numCount = 0;
-            let nonEmpty = 0;
-            rawData.slice(0, 30).forEach(row => {
-                const val = row['__raw_' + col];
-                if (val !== null && val !== undefined && String(val).trim() !== '') {
-                    nonEmpty++;
-                    if (!isNaN(parseNumber(val))) numCount++;
-                }
-            });
-            if (nonEmpty > 0 && numCount / nonEmpty > 0.7) {
-                numCols.push(col);
-            } else {
-                catCols.push(col);
+            if (colA === 'Магнитогорск' && colB && isNaN(Number(colB.replace(/\s/g, '')))) {
+                activeSection = 'Магнитогорск';
+                inSummaryBlock = false;
+                reportPeriod = colB;
+                return;
             }
-        });
-    }
+            if (colA === 'Челябинск' && colB && isNaN(Number(colB.replace(/\s/g, '')))) {
+                activeSection = 'Челябинск';
+                inSummaryBlock = false;
+                return;
+            }
+            if (colA === 'Город') {
+                activeSection = null;
+                inSummaryBlock = true;
+                return;
+            }
 
-    function setupControls() {
-        const catSelect = document.getElementById('catSelect');
-        const numSelect = document.getElementById('numSelect');
-        catSelect.innerHTML = '';
-        numSelect.innerHTML = '';
+            if (inSummaryBlock && (colA === 'Магнитогорск' || colA === 'Челябинск' || colA === 'ИТОГО')) {
+                summaryCities[colA] = {
+                    calls: toNum(c[1]),
+                    callCost: toNum(c[2]),
+                    consults: toNum(c[3]),
+                    spam: toNum(c[4]),
+                    leads: toNum(c[5]),
+                    sales: toNum(c[6]),
+                    conv: toStr(c[7]),
+                    revenue: toNum(c[8]),
+                    expenses: toNum(c[9]),
+                    cac: toNum(c[10])
+                };
+                return;
+            }
 
-        catCols.forEach(c => catSelect.add(new Option(c, c)));
-        numCols.forEach(n => numSelect.add(new Option(n, n)));
+            if (activeSection) {
+                if (colA === 'Источник' || colA === 'ИТОГО' || colA.includes('Сентябрь') || colA.includes('Август') || colA.includes('Диспетчерская')) {
+                    if (colA === 'ИТОГО') activeSection = null;
+                    return;
+                }
 
-        if (catCols.length > 0 && numCols.length > 0) {
-            document.getElementById('controls').style.display = 'flex';
-            document.getElementById('chartsGrid').style.display = 'grid';
-        }
-        document.getElementById('tableCard').style.display = 'block';
-    }
-
-    function renderDashboard() {
-        const kpiGrid = document.getElementById('kpiGrid');
-        kpiGrid.innerHTML = `
-            <div class="kpi-card">
-                <div class="kpi-title">Всего записей</div>
-                <div class="kpi-value">${rawData.length.toLocaleString('ru-RU')}</div>
-            </div>
-        `;
-
-        numCols.slice(0, 3).forEach(col => {
-            const sum = rawData.reduce((acc, row) => acc + (parseNumber(row['__raw_' + col]) || 0), 0);
-            kpiGrid.innerHTML += `
-                <div class="kpi-card">
-                    <div class="kpi-title">Сумма: ${col}</div>
-                    <div class="kpi-value">${sum.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</div>
-                </div>
-            `;
-        });
-
-        const selectedCat = document.getElementById('catSelect').value;
-const selectedNum = document.getElementById('numSelect').value;
-if (selectedCat && selectedNum) {
-const grouped = {};
-rawData.forEach(row => {
-const key = row[selectedCat] || 'Без категории';
-const val = parseNumber(row['_raw' + selectedNum]) || 0;
-grouped[key] = (grouped[key] || 0) + val;
+                const calls = toNum(c[1]);
+                if (calls > 0 || toNum(c[8]) > 0 || toNum(c[9]) > 0) {
+                    parsedCities[activeSection].push({
+                        source: colA.replace(/\n/g, ' '),
+                        calls: calls,
+                        callCost: toNum(c[2]),
+consults: toNum(c[3]),
+spam: toNum(c[4]),
+leads: toNum(c[5]),
+sales: toNum(c[6]),
+conv: toStr(c[7]),
+revenue: toNum(c[8]),
+expenses: toNum(c[9]),
+cac: toStr(c[10]),
+type: toStr(c[11])
 });
-const sortedEntries = Object.entries(grouped)
-.sort((a, b) => b[1] - a[1])
-.slice(0, 12);
-const labels = sortedEntries.map(item => item[0]);
-const values = sortedEntries.map(item => item[1]);
-const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#64748b'];
-if (barChartInstance) barChartInstance.destroy();
-barChartInstance = new Chart(document.getElementById('barChart'), {
+}
+}
+});
+if (reportPeriod) {
+document.getElementById('pageTitle').textContent = 📊 Эффективность рекламы • ${reportPeriod};
+}
+document.getElementById('status').textContent = Данные обновлены в ${new Date().toLocaleTimeString()};
+render();
+};
+function selectCity(city) {
+currentCity = city;
+document.querySelectorAll('.city-btn').forEach(btn => {
+btn.classList.toggle('active', btn.dataset.city === city);
+});
+render();
+}
+function getAggregatedSources() {
+if (currentCity !== 'ALL') {
+return parsedCities[currentCity] || [];
+}
+const map = {};
+['Магнитогорск', 'Челябинск'].forEach(city => {
+(parsedCities[city] || []).forEach(item => {
+if (!map[item.source]) {
+map[item.source] = { ...item };
+} else {
+map[item.source].calls += item.calls;
+map[item.source].consults += item.consults;
+map[item.source].spam += item.spam;
+map[item.source].leads += item.leads;
+map[item.source].sales += item.sales;
+map[item.source].revenue += item.revenue;
+map[item.source].expenses += item.expenses;
+}
+});
+});
+return Object.values(map).map(item => {
+const convNum = item.leads > 0 ? ((item.sales / item.leads) * 100).toFixed(1) + '%' : '0%';
+const cacNum = item.sales > 0 ? fmtRub(item.expenses / item.sales) : '—';
+return { ...item, conv: convNum, cac: cacNum };
+});
+}
+function render() {
+const items = getAggregatedSources().sort((a, b) => b.revenue - a.revenue);
+const sumKey = currentCity === 'ALL' ? 'ИТОГО' : currentCity;
+const summary = summaryCities[sumKey];
+const totalCalls = summary ? summary.calls : items.reduce((s, x) => s + x.calls, 0);
+const totalLeads = summary ? summary.leads : items.reduce((s, x) => s + x.leads, 0);
+const totalSales = summary ? summary.sales : items.reduce((s, x) => s + x.sales, 0);
+const totalRev = summary ? summary.revenue : items.reduce((s, x) => s + x.revenue, 0);
+const totalExp = summary ? summary.expenses : items.reduce((s, x) => s + x.expenses, 0);
+const convText = summary ? summary.conv : (totalLeads > 0 ? ((totalSales / totalLeads) * 100).toFixed(1) + '%' : '0%');
+const roi = totalExp > 0 ? Math.round(((totalRev - totalExp) / totalExp) * 100) : 0;
+document.getElementById('kpiGrid').innerHTML = <div class="kpi-card"> <div class="kpi-title">Выручка</div> <div class="kpi-value" style="color:#10b981;">${fmtRub(totalRev)}</div> <div class="kpi-sub">Окупаемость (ROI): ${roi.toLocaleString('ru-RU')}%</div> </div> <div class="kpi-card"> <div class="kpi-title">Общие расходы</div> <div class="kpi-value" style="color:#ef4444;">${fmtRub(totalExp)}</div> <div class="kpi-sub">${summary ? 'Включая диспетчера и смены' : 'Реклама и телефония'}</div> </div> <div class="kpi-card"> <div class="kpi-title">Продажи</div> <div class="kpi-value">${fmtInt(totalSales)}</div> <div class="kpi-sub">Цена продажи: ${totalSales > 0 ? fmtRub(totalExp / totalSales) : '—'}</div> </div> <div class="kpi-card"> <div class="kpi-title">Конверсия в продажу</div> <div class="kpi-value">${convText}</div> <div class="kpi-sub">Из ${fmtInt(totalLeads)} продажных заявок</div> </div> <div class="kpi-card"> <div class="kpi-title">Всего звонков</div> <div class="kpi-value">${fmtInt(totalCalls)}</div> <div class="kpi-sub">Цена звонка: ${totalCalls > 0 ? fmtRub(totalExp / totalCalls) : '—'}</div> </div>;
+const labels = items.map(i => i.source);
+if (revChartInstance) revChartInstance.destroy();
+revChartInstance = new Chart(document.getElementById('revChart'), {
 type: 'bar',
 data: {
 labels: labels,
-datasets: [{
-label: selectedNum + ' по (' + selectedCat + ')',
-data: values,
-backgroundColor: '#3b82f6',
-borderRadius: 6
-}]
+datasets: [
+{ label: 'Выручка (₽)', data: items.map(i => i.revenue), backgroundColor: '#10b981', borderRadius: 5 },
+{ label: 'Расходы (₽)', data: items.map(i => i.expenses), backgroundColor: '#ef4444', borderRadius: 5 }
+]
 },
 options: { responsive: true }
 });
-if (doughnutChartInstance) doughnutChartInstance.destroy();
-doughnutChartInstance = new Chart(document.getElementById('doughnutChart'), {
-type: 'doughnut',
+if (funnelChartInstance) funnelChartInstance.destroy();
+funnelChartInstance = new Chart(document.getElementById('funnelChart'), {
+type: 'bar',
 data: {
 labels: labels,
-datasets: [{
-data: values,
-backgroundColor: colors
-}]
+datasets: [
+{ label: 'Звонки', data: items.map(i => i.calls), backgroundColor: '#94a3b8', borderRadius: 4 },
+{ label: 'Продажные заявки', data: items.map(i => i.leads), backgroundColor: '#3b82f6', borderRadius: 4 },
+{ label: 'Продажи', data: items.map(i => i.sales), backgroundColor: '#10b981', borderRadius: 4 }
+]
 },
-options: {
-responsive: true,
-plugins: {
-title: { display: true, text: 'Доли: ' + selectedNum }
-}
-}
+options: { responsive: true }
 });
-}
-renderTable();
-}
-function renderTable() {
-const table = document.getElementById('dataTable');
-let html = '' + headers.map(h => '' + h + '').join('') + '';
-rawData.slice(0, 50).forEach(row => {
-html += '' + headers.map(h => '' + (row[h] ?? '') + '').join('') + '';
-});
-html += '';
-table.innerHTML = html;
+document.getElementById('tableTitle').textContent = Детализация по источникам (${currentCity === 'ALL' ? 'Магнитогорск + Челябинск' : currentCity});
+let tbody = items.map(i => `
+${i.source}
+${fmtInt(i.calls)}${fmtInt(i.consults)}${fmtInt(i.spam)}${fmtInt(i.leads)}${fmtInt(i.sales)}${i.conv}${fmtRub(i.revenue)}${fmtRub(i.expenses)}${i.cac}{i.type ? `<span class="badge {i.type.includes('Реклам') ? 'badge-rec' : 'badge-tel'}">${i.type}` : ''}`).join('');
+document.getElementById('dataTable').innerHTML = `
+ИсточникЗвонкиКонсульт.СпамЗаявкиПродажиКонверсияВыручкаРасходыРасход / прод.Категория${tbody}
+`;
 }
 window.addEventListener('DOMContentLoaded', loadData);
