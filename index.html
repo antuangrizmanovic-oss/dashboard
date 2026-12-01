@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Фин отчет по рекламе и звонкам</title>
     <script src="https://jsdelivr.net"></script>
+    <script src="https://cloudflare.com"></script>
     <style>
         :root {
             --bg: #f1f5f9;
@@ -12,8 +13,6 @@
             --text: #0f172a;
             --muted: #64748b;
             --primary: #2563eb;
-            --green: #10b981;
-            --red: #ef4444;
             --border: #e2e8f0;
         }
         body {
@@ -34,12 +33,7 @@
         }
         h1 { margin: 0; font-size: 24px; }
         .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
-        .toolbar {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+        .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .city-btn {
             background: var(--card);
             color: var(--text);
@@ -49,13 +43,8 @@
             cursor: pointer;
             font-weight: 600;
             font-size: 14px;
-            transition: all 0.15s;
         }
-        .city-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
+        .city-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
         .refresh-btn {
             background: #0f172a;
             color: white;
@@ -78,7 +67,7 @@
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-        .kpi-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600; }
+        .kpi-title { font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 600; }
         .kpi-value { font-size: 24px; font-weight: 700; }
         .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
         .charts-grid {
@@ -105,13 +94,7 @@
         th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--border); }
         th:first-child, td:first-child { text-align: left; font-weight: 600; }
         th { background-color: #f8fafc; color: var(--muted); font-weight: 600; }
-        tr:hover { background-color: #f8fafc; }
-        .badge {
-            padding: 3px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-        }
+        .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
         .badge-rec { background: #dbeafe; color: #1d4ed8; }
         .badge-tel { background: #f1f5f9; color: #475569; }
         .error-box { background: #fee2e2; color: #b91c1c; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 500; display: none; }
@@ -124,7 +107,7 @@
     <header>
         <div>
             <h1 id="pageTitle">📊 Эффективность рекламных источников</h1>
-            <div class="subtitle" id="status">Загрузка отчёта из Google Таблицы...</div>
+            <div class="subtitle" id="status">Инициализация...</div>
         </div>
         <div class="toolbar">
             <button class="city-btn active" data-city="ALL" onclick="selectCity('ALL')">Все города</button>
@@ -135,7 +118,6 @@
     </header>
 
     <div class="error-box" id="errorBox"></div>
-
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="charts-grid" id="chartsGrid">
@@ -158,6 +140,7 @@
 <script>
     const SHEET_ID = "1LPJ4lbIqik3m_hlDEtsv-5VsFGB1ciUwvBVPY8Vt4vc";
     const GID = "275457672";
+    const CSV_DIRECT = `https://google.com{SHEET_ID}/export?format=csv&gid=${GID}`;
 
     let parsedCities = {};
     let summaryCities = {};
@@ -166,64 +149,60 @@
     let revChartInstance = null;
     let funnelChartInstance = null;
 
-    function toNum(cell) {
-        if (!cell) return 0;
-        if (typeof cell.v === 'number') return cell.v;
-        const str = String(cell.f || cell.v || '').replace(/\s+/g, '').replace('₽', '').replace('%', '').replace(',', '.');
+    function parseNum(val) {
+        if (typeof val === 'number') return val;
+        const str = String(val || '').replace(/\s+/g, '').replace('₽', '').replace('%', '').replace(',', '.');
         const n = parseFloat(str);
         return isNaN(n) ? 0 : n;
     }
 
-    function toStr(cell) {
-        if (!cell) return '';
-        return String(cell.f !== undefined && cell.f !== null ? cell.f : (cell.v ?? '')).trim();
-    }
+    function fmtRub(num) { return Math.round(num).toLocaleString('ru-RU') + ' ₽'; }
+    function fmtInt(num) { return Math.round(num).toLocaleString('ru-RU'); }
 
-    function fmtRub(num) {
-        return Math.round(num).toLocaleString('ru-RU') + ' ₽';
-    }
-
-    function fmtInt(num) {
-        return Math.round(num).toLocaleString('ru-RU');
-    }
-
-    function loadData() {
+    async function loadData() {
         const statusEl = document.getElementById('status');
         const errBox = document.getElementById('errorBox');
         errBox.style.display = 'none';
-        statusEl.textContent = 'Загрузка актуальных цифр из Google Таблицы...';
+        statusEl.textContent = 'Загрузка данных из Google Таблицы...';
 
-        const old = document.getElementById('gviz-script');
-        if (old) old.remove();
+        const urls = [
+            CSV_DIRECT,
+            `https://allorigins.win{encodeURIComponent(CSV_DIRECT)}`,
+            `https://corsproxy.io{encodeURIComponent(CSV_DIRECT)}`
+        ];
 
-        const script = document.createElement('script');
-        script.id = 'gviz-script';
-        script.src = `https://google.com{SHEET_ID}/gviz/tq?gid=${GID}&tqx=responseHandler:onSheetLoaded&_=${Date.now()}`;
-        script.onerror = () => {
-            errBox.style.display = 'block';
-            errBox.textContent = 'Не удалось подключиться к Google Таблицам. Проверьте интернет.';
-        };
-        document.body.appendChild(script);
-    }
+        for (let i = 0; i < urls.length; i++) {
+            try {
+                statusEl.textContent = `Подключение к таблице (попытка ${i + 1} из ${urls.length})...`;
+                const response = await fetch(urls.at(i));
+                if (!response.ok) continue;
+                const csvText = await response.text();
+                if (!csvText || csvText.includes('<!DOCTYPE html>')) continue;
 
-    window.onSheetLoaded = function(res) {
-        const errBox = document.getElementById('errorBox');
-        if (!res || res.status === 'error') {
-            errBox.style.display = 'block';
-            errBox.textContent = 'Ошибка доступа к таблице. Убедитесь, что открыт доступ по ссылке.';
-            return;
+                const parsed = Papa.parse(csvText, { skipEmptyLines: false });
+                if (parsed && parsed.data && parsed.data.length > 5) {
+                    processMatrix(parsed.data);
+                    return;
+                }
+            } catch (e) {
+                console.warn('Попытка не удалась:', e);
+            }
         }
 
-        const rows = res.table.rows;
+        errBox.style.display = 'block';
+        errBox.textContent = 'Не удалось загрузить таблицу. Проверьте доступ по ссылке в Google Таблицах или отключите блокировщик рекламы.';
+        statusEl.textContent = 'Ошибка загрузки';
+    }
+
+    function processMatrix(matrix) {
         parsedCities = { 'Магнитогорск': [], 'Челябинск': [] };
         summaryCities = {};
         let activeSection = null;
         let inSummaryBlock = false;
 
-        rows.forEach(r => {
-            const c = r.c || [];
-            const colA = toStr(c[0]);
-            const colB = toStr(c[1]);
+        matrix.forEach(row => {
+            const colA = String(row.at(0) || '').trim();
+            const colB = String(row.at(1) || '').trim();
 
             if (!colA) return;
 
@@ -246,16 +225,16 @@
 
             if (inSummaryBlock && (colA === 'Магнитогорск' || colA === 'Челябинск' || colA === 'ИТОГО')) {
                 summaryCities[colA] = {
-                    calls: toNum(c[1]),
-                    callCost: toNum(c[2]),
-                    consults: toNum(c[3]),
-                    spam: toNum(c[4]),
-                    leads: toNum(c[5]),
-                    sales: toNum(c[6]),
-                    conv: toStr(c[7]),
-                    revenue: toNum(c[8]),
-                    expenses: toNum(c[9]),
-                    cac: toNum(c[10])
+                    calls: parseNum(row.at(1)),
+                    callCost: parseNum(row.at(2)),
+                    consults: parseNum(row.at(3)),
+                    spam: parseNum(row.at(4)),
+                    leads: parseNum(row.at(5)),
+                    sales: parseNum(row.at(6)),
+                    conv: String(row.at(7) || '').trim(),
+                    revenue: parseNum(row.at(8)),
+                    expenses: parseNum(row.at(9)),
+                    cac: parseNum(row.at(10))
                 };
                 return;
             }
@@ -266,21 +245,24 @@
                     return;
                 }
 
-                const calls = toNum(c[1]);
-                if (calls > 0 || toNum(c[8]) > 0 || toNum(c[9]) > 0) {
+                const calls = parseNum(row.at(1));
+                const rev = parseNum(row.at(8));
+                const exp = parseNum(row.at(9));
+
+                if (calls > 0 || rev > 0 || exp > 0) {
                     parsedCities[activeSection].push({
-                        source: colA.replace(/\n/g, ' '),
-                        calls: calls,
-                        callCost: toNum(c[2]),
-consults: toNum(c[3]),
-spam: toNum(c[4]),
-leads: toNum(c[5]),
-sales: toNum(c[6]),
-conv: toStr(c[7]),
-revenue: toNum(c[8]),
-expenses: toNum(c[9]),
-cac: toStr(c[10]),
-type: toStr(c[11])
+source: colA.replace(/\n/g, ' '),
+calls: calls,
+callCost: parseNum(row.at(2)),
+consults: parseNum(row.at(3)),
+spam: parseNum(row.at(4)),
+leads: parseNum(row.at(5)),
+sales: parseNum(row.at(6)),
+conv: String(row.at(7) || '').trim(),
+revenue: rev,
+expenses: exp,
+cac: String(row.at(10) || '').trim(),
+type: String(row.at(11) || '').trim()
 });
 }
 }
@@ -290,7 +272,7 @@ document.getElementById('pageTitle').textContent = 📊 Эффективност
 }
 document.getElementById('status').textContent = Данные обновлены в ${new Date().toLocaleTimeString()};
 render();
-};
+}
 function selectCity(city) {
 currentCity = city;
 document.querySelectorAll('.city-btn').forEach(btn => {
