@@ -3,127 +3,380 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Фин отчет</title>
+<title>Аналитика рекламы и звонков</title>
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:20px}
-.wrap{max-width:1200px;margin:0 auto}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
-h1{margin:0;font-size:22px}.sub{font-size:13px;color:#64748b;margin-top:4px}.btns{display:flex;gap:8px;flex-wrap:wrap}
-button{background:#fff;color:#0f172a;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
-button.act{background:#2563eb;color:#fff;border-color:#2563eb}button.dark{background:#0f172a;color:#fff;border:none}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
-.card{background:#fff;padding:16px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.kt{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700}.kv{font-size:22px;font-weight:700;margin:4px 0}.ks{font-size:12px;color:#64748b}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-bottom:20px}
-.brow{margin-bottom:10px}.blbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
-.trk{background:#f1f5f9;height:8px;border-radius:4px;overflow:hidden;margin-bottom:2px}.fl{height:100%}
-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e2e8f0}
-th:first-child,td:first-child{text-align:left;font-weight:600}th{background:#f8fafc;color:#64748b}
-.err{background:#fee2e2;color:#b91c1c;padding:12px;border-radius:8px;margin-bottom:16px;display:none}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#eff6ff;--green:#10b981;--green-soft:#ecfdf5;--red:#ef4444;--red-soft:#fef2f2;--border:#e2e8f0}
+*{box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px 16px;line-height:1.4}
+.wrap{max-width:1320px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+.title-box h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+.pill-period{background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.sub{font-size:13px;color:var(--muted);margin-top:6px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{background:#e2e8f0;padding:3px;border-radius:10px;display:inline-flex;gap:2px}
+.seg button{background:transparent;border:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:#475569;cursor:pointer;transition:.15s}
+.seg button.act{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn-refresh{background:var(--text);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-refresh:hover{opacity:.9}
+
+/* KPI Grid */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);padding:20px;border-radius:16px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.kt{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kbadge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.kb-green{background:var(--green-soft);color:#059669}
+.kb-red{background:var(--red-soft);color:#dc2626}
+.kb-blue{background:var(--accent-soft);color:var(--accent)}
+.kv{font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px}
+.ks{font-size:12px;color:var(--muted)}
+
+/* Insights */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.ins-card{background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px}
+.ins-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ins-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.ins-val{font-size:15px;font-weight:700;margin-top:2px}
+.ins-sub{font-size:12px;color:var(--muted)}
+
+/* Charts */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px;margin-bottom:20px}
+.card{background:var(--card);padding:22px;border-radius:16px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.card-title{margin:0;font-size:16px;font-weight:700}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.brow{margin-bottom:14px}
+.blbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.bname{font-weight:600}
+.bval{color:var(--muted);font-size:12px}
+.trk{background:#f1f5f9;height:9px;border-radius:99px;overflow:hidden;margin-bottom:3px}
+.fl{height:100%;border-radius:99px;transition:width .4s ease}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{text-align:right;padding:12px 14px;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card)}
+th{background:#f8fafc !important;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+tr:hover td{background:#f8fafc}
+.tag{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.tag-ad{background:#dbeafe;color:#1d4ed8}
+.tag-tel{background:#f1f5f9;color:#475569}
+.err{background:var(--red-soft);color:#b91c1c;padding:14px;border-radius:12px;margin-bottom:16px;display:none;font-weight:500}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.kv{font-size:22px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<div><h1 id="ttl">📊 Эффективность рекламы</h1><div class="sub" id="st">Загрузка...</div></div>
-<div class="btns">
-<button class="act" id="b-ALL" onclick="setCity('ALL')">Все города</button>
-<button id="b-Магнитогорск" onclick="setCity('Магнитогорск')">Магнитогорск</button>
-<button id="b-Челябинск" onclick="setCity('Челябинск')">Челябинск</button>
-<button class="dark" onclick="load()">🔄 Обновить</button>
-</div>
+  <div class="title-box">
+    <h1>Эффективность рекламных источников <span class="pill-period" id="perBadge">Загрузка...</span></h1>
+    <div class="sub" id="st">Синхронизация с Google Таблицей...</div>
+  </div>
+  <div class="controls">
+    <div class="seg" id="monthSeg" style="display:none"></div>
+    <div class="seg" id="citySeg">
+      <button class="act" id="b-ALL" onclick="setCity('ALL')">Все города</button>
+      <button id="b-Магнитогорск" onclick="setCity('Магнитогорск')">Магнитогорск</button>
+      <button id="b-Челябинск" onclick="setCity('Челябинск')">Челябинск</button>
+    </div>
+    <div class="seg" id="typeSeg">
+      <button class="act" id="t-ALL" onclick="setType('ALL')">Все каналы</button>
+      <button id="t-AD" onclick="setType('AD')">Реклама</button>
+      <button id="t-TEL" onclick="setType('TEL')">Телефония</button>
+    </div>
+    <button class="btn-refresh" onclick="load()">↻ Обновить</button>
+  </div>
 </header>
+
 <div class="err" id="err"></div>
 <div class="kpis" id="kpis"></div>
+<div class="insights" id="insights"></div>
+
 <div class="grid">
-<div class="card"><h3 style="margin:0 0 12px;font-size:15px">Выручка (зелёный) и Расходы (красный)</h3><div id="c1"></div></div>
-<div class="card"><h3 style="margin:0 0 12px;font-size:15px">Воронка: Звонки → Заявки → Продажи</h3><div id="c2"></div></div>
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">Финансы: Выручка vs Расходы</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:#10b981"></i>Выручка</span>
+        <span><i class="dot" style="background:#ef4444"></i>Расходы</span>
+      </div>
+    </div>
+    <div id="c1"></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">Воронка конверсии по каналам</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:#94a3b8"></i>Звонки</span>
+        <span><i class="dot" style="background:#3b82f6"></i>Заявки</span>
+        <span><i class="dot" style="background:#10b981"></i>Продажи</span>
+      </div>
+    </div>
+    <div id="c2"></div>
+  </div>
 </div>
-<div class="card" style="overflow-x:auto"><table id="tbl"></table></div>
+
+<div class="card">
+  <div class="card-head">
+    <h3 class="card-title" id="tblTitle">Детальная статистика по источникам</h3>
+  </div>
+  <div class="tbl-wrap"><table id="tbl"></table></div>
 </div>
+</div>
+
 <script>
-// ВСТАВЬТЕ ВАШУ ССЫЛКУ ИЗ APPS SCRIPT НИЖЕ ВМЕСТО ТЕКСТА В КАВЫЧКАХ:
+// ВСТАВЬТЕ ВАШУ ССЫЛКУ /exec НИЖЕ:
 var API_URL = "https://script.google.com/macros/s/AKfycbw7taZqVYJ-bwIWzoqyHXZBbCFfHIkahNNbPAiJEDSMeEeM4A9dqdyojIPc-jKe_Su-/exec";
 
-var data={},sum={},city="ALL",per="";
-function g(a,i){return a&&i<a.length?a.slice(i,i+1).join(""):"";}
-function num(v){var n=parseFloat(String(v||"").replace(/\s+/g,"").replace("₽","").replace("%","").replace(",","."));return isNaN(n)?0:n;}
-function rub(n){return Math.round(n).toLocaleString("ru-RU")+" ₽";}
-function load(){
-document.getElementById("err").style.display="none";
-document.getElementById("st").textContent="Получение данных из таблицы...";
-fetch(API_URL).then(function(r){return r.json();}).then(function(m){
-parse(m);
-}).catch(function(){
-document.getElementById("err").style.display="block";
-document.getElementById("err").textContent="Ошибка загрузки. Проверьте, что вставлена правильная ссылка /exec и в Apps Script выбран доступ «Все».";
-document.getElementById("st").textContent="Ошибка";
+var allSheets = {}, sheetNames = [], activeSheet = "";
+var data = {}, sum = {}, city = "ALL", chType = "ALL", per = "";
+
+function g(a, i) { return a && i < a.length ? a.slice(i, i + 1).join("") : ""; }
+function num(v) {
+  var n = parseFloat(String(v || "").replace(/\s+/g, "").replace("₽", "").replace("%", "").replace(",", "."));
+  return isNaN(n) ? 0 : n;
+}
+function rub(n) { return Math.round(n).toLocaleString("ru-RU") + " ₽"; }
+function pct(n) { return n.toFixed(1).replace(".", ",") + "%"; }
+
+function load() {
+  document.getElementById("err").style.display = "none";
+  document.getElementById("st").textContent = "Загрузка свежих данных...";
+  fetch(API_URL).then(function(r) { return r.json(); }).then(function(res) {
+    if (Array.isArray(res)) {
+      allSheets = { "Текущий": res };
+      sheetNames = ["Текущий"];
+      activeSheet = "Текущий";
+    } else if (res && res.data) {
+      allSheets = res.data;
+      sheetNames = res.sheets || Object.keys(res.data);
+      if (!activeSheet || !allSheets[activeSheet]) {
+        activeSheet = sheetNames.indexOf("Октябрь") !== -1 ? "Октябрь" : g(sheetNames, 0);
+      }
+      renderMonthTabs();
+    }
+    parse(allSheets[activeSheet]);
+  }).catch(function() {
+    document.getElementById("err").style.display = "block";
+    document.getElementById("err").textContent = "Не удалось получить данные. Проверьте ссылку /exec в коде.";
+    document.getElementById("st").textContent = "Ошибка соединения";
+  });
+}
+
+function renderMonthTabs() {
+  var box = document.getElementById("monthSeg");
+  if (sheetNames.length <= 1) { box.style.display = "none"; return; }
+  box.style.display = "inline-flex";
+  var html = "";
+  for (var i = 0; i < sheetNames.length; i++) {
+    var name = g(sheetNames, i);
+    html += '<button class="' + (name === activeSheet ? 'act' : '') + '" onclick="setMonth(\'' + name + '\')">' + name + '</button>';
+  }
+  box.innerHTML = html;
+}
+
+function setMonth(name) {
+  activeSheet = name;
+  renderMonthTabs();
+  parse(allSheets[name]);
+}
+
+function parse(m) {
+  data = { "Магнитогорск": [], "Челябинск": [] };
+  sum = {};
+  per = activeSheet !== "Текущий" ? activeSheet : "";
+  var sec = null, inS = false;
+
+  for (var i = 0; i < m.length; i++) {
+    var row = m.slice(i, i + 1).pop();
+    var rawA = String(g(row, 0)).trim();
+    var linesA = rawA.split("\n");
+    var firstLine = String(g(linesA, 0)).trim();
+    var secondLine = String(g(linesA, 1)).trim();
+    var colB = String(g(row, 1)).trim();
+
+    if (!rawA) continue;
+
+    // Проверка заголовка блока города ("Магнитогорск\nОктябрь" или в двух столбцах)
+    if (firstLine === "Магнитогорск" && (secondLine || (colB && isNaN(Number(colB.replace(/\s/g, "")))))) {
+      sec = "Магнитогорск";
+      inS = false;
+      if (secondLine) per = secondLine;
+      else if (colB) per = colB;
+      continue;
+    }
+    if (firstLine === "Челябинск" && (secondLine || (colB && isNaN(Number(colB.replace(/\s/g, "")))))) {
+      sec = "Челябинск";
+      inS = false;
+      continue;
+    }
+
+// Нижний сводный блок
+if (firstLine === "Город") {
+sec = null;
+inS = true;
+continue;
+}
+if (inS && (firstLine === "Магнитогорск" || firstLine === "Челябинск" || firstLine === "ИТОГО")) {
+sum[firstLine] = {
+calls: num(g(row, 1)),
+callCost: num(g(row, 2)),
+consults: num(g(row, 3)),
+spam: num(g(row, 4)),
+leads: num(g(row, 5)),
+sales: num(g(row, 6)),
+conv: g(row, 7),
+rev: num(g(row, 8)),
+exp: num(g(row, 9)),
+cac: num(g(row, 10))
+};
+continue;
+}
+if (sec) {
+if (firstLine === "Источник" || firstLine === "ИТОГО" || rawA.indexOf("Сентябрь") !== -1 || rawA.indexOf("Август") !== -1 || rawA.indexOf("Диспетчерская") !== -1) {
+if (firstLine === "ИТОГО") sec = null;
+continue;
+}
+var cl = num(g(row, 1)), rv = num(g(row, 8)), ex = num(g(row, 9));
+if (cl > 0 || rv > 0 || ex > 0) {
+data[sec].push({
+s: rawA.replace(/\n/g, " "),
+cl: cl,
+cc: num(g(row, 2)),
+co: num(g(row, 3)),
+sp: num(g(row, 4)),
+ld: num(g(row, 5)),
+sl: num(g(row, 6)),
+cv: g(row, 7),
+rv: rv,
+ex: ex,
+ca: g(row, 10),
+tp: String(g(row, 11)).trim()
 });
 }
-function parse(m){
-data={"Магнитогорск":[],"Челябинск":[]};sum={};var sec=null,inS=false;
-for(var i=0;i<m.length;i++){
-var row=m.slice(i,i+1).pop(),a=String(g(row,0)).trim(),b=String(g(row,1)).trim();
-if(!a)continue;
-if(a=="Магнитогорск"&&b&&isNaN(Number(b.replace(/\s/g,"")))){sec="Магнитогорск";inS=false;per=b;continue;}
-if(a=="Челябинск"&&b&&isNaN(Number(b.replace(/\s/g,"")))){sec="Челябинск";inS=false;continue;}
-if(a=="Город"){sec=null;inS=true;continue;}
-if(inS&&(a=="Магнитогорск"||a=="Челябинск"||a=="ИТОГО")){
-sum[a]={calls:num(g(row,1)),leads:num(g(row,5)),sales:num(g(row,6)),conv:g(row,7),rev:num(g(row,8)),exp:num(g(row,9))};continue;
-}
-if(sec){
-if(a=="Источник"||a=="ИТОГО"||a.indexOf("Сентябрь")!=-1||a.indexOf("Август")!=-1||a.indexOf("Диспетчерская")!=-1){if(a=="ИТОГО")sec=null;continue;}
-var cl=num(g(row,1)),rv=num(g(row,8)),ex=num(g(row,9));
-if(cl>0||rv>0||ex>0)data[sec].push({s:a.replace(/\n/g," "),cl:cl,co:num(g(row,3)),sp:num(g(row,4)),ld:num(g(row,5)),sl:num(g(row,6)),cv:g(row,7),rv:rv,ex:ex,ca:g(row,10)});
 }
 }
-if(per)document.getElementById("ttl").textContent="📊 Эффективность рекламы • "+per;
-document.getElementById("st").textContent="Обновлено: "+new Date().toLocaleTimeString();
+document.getElementById("perBadge").textContent = per || "Отчёт";
+document.getElementById("st").textContent = "Актуально на " + new Date().toLocaleTimeString();
 draw();
 }
-function setCity(c){
-city=c;var bs=document.querySelectorAll(".btns button");
-for(var i=0;i<bs.length;i++)if(bs.item(i).id)bs.item(i).className=bs.item(i).id=="b-"+c?"act":"";
+function setCity(c) {
+city = c;
+var bs = document.querySelectorAll("#citySeg button");
+for (var i = 0; i < bs.length; i++) bs.item(i).className = bs.item(i).id === "b-" + c ? "act" : "";
 draw();
 }
-function draw(){
-var list=[];
-if(city!="ALL")list=data[city]||[];
-else{
-var mp={},cs=["Магнитогорск","Челябинск"];
-for(var c=0;c<2;c++){var arr=data[g(cs,c)]||[];for(var i=0;i<arr.length;i++){var x=arr.slice(i,i+1).pop();
-if(!mp[x.s])mp[x.s]={s:x.s,cl:x.cl,co:x.co,sp:x.sp,ld:x.ld,sl:x.sl,rv:x.rv,ex:x.ex};
-else{mp[x.s].cl+=x.cl;mp[x.s].co+=x.co;mp[x.s].sp+=x.sp;mp[x.s].ld+=x.ld;mp[x.s].sl+=x.sl;mp[x.s].rv+=x.rv;mp[x.s].ex+=x.ex;}
-}}
-for(var k in mp)if(mp.hasOwnProperty(k)){var o=mp[k];o.cv=o.ld>0?(o.sl/o.ld*100).toFixed(1)+"%":"0%";o.ca=o.sl>0?rub(o.ex/o.sl):"—";list.push(o);}
+function setType(t) {
+chType = t;
+var bs = document.querySelectorAll("#typeSeg button");
+for (var i = 0; i < bs.length; i++) bs.item(i).className = bs.item(i).id === "t-" + t ? "act" : "";
+draw();
 }
-list.sort(function(a,b){return b.rv-a.rv;});
-var sm=sum[city=="ALL"?"ИТОГО":city];
-var tCl=sm?sm.calls:0,tLd=sm?sm.leads:0,tSl=sm?sm.sales:0,tRv=sm?sm.rev:0,tEx=sm?sm.exp:0,tCv=sm?sm.conv:"0%";
-var roi=tEx>0?Math.round((tRv-tEx)/tEx*100):0;
-document.getElementById("kpis").innerHTML=
-'<div class="card"><div class="kt">Выручка</div><div class="kv" style="color:#10b981">'+rub(tRv)+'</div><div class="ks">ROI: '+roi+'%</div></div>'+
-'<div class="card"><div class="kt">Расходы</div><div class="kv" style="color:#ef4444">'+rub(tEx)+'</div><div class="ks">С диспетчером и сменами</div></div>'+
-'<div class="card"><div class="kt">Продажи</div><div class="kv">'+tSl+'</div><div class="ks">Цена продажи: '+(tSl>0?rub(tEx/tSl):"—")+'</div></div>'+
-'<div class="card"><div class="kt">Конверсия</div><div class="kv">'+tCv+'</div><div class="ks">Из '+tLd+' заявок</div></div>'+
-'<div class="card"><div class="kt">Звонки</div><div class="kv">'+tCl+'</div><div class="ks">Цена звонка: '+(tCl>0?rub(tEx/tCl):"—")+'</div></div>';
-var mxM=1,mxC=1;
-for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop();if(o.rv>mxM)mxM=o.rv;if(o.ex>mxM)mxM=o.ex;if(o.cl>mxC)mxC=o.cl;}
-var h1="",h2="",tb="";
-for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop();
-h1+='<div class="brow"><div class="blbl"><span>'+o.s+'</span><span><b style="color:#059669">'+rub(o.rv)+'</b> / <span style="color:#dc2626">'+rub(o.ex)+'</span></span></div>'+
-'<div class="trk"><div class="fl" style="width:'+(o.rv/mxM*100)+'%;background:#10b981"></div></div>'+
-'<div class="trk" style="height:5px"><div class="fl" style="width:'+(o.ex/mxM*100)+'%;background:#ef4444"></div></div></div>';
-h2+='<div class="brow"><div class="blbl"><span>'+o.s+'</span><span>Зв: <b>'+o.cl+'</b> → Заяв: <b>'+o.ld+'</b> → Прод: <b style="color:#059669">'+o.sl+'</b></span></div>'+
-'<div class="trk" style="height:5px"><div class="fl" style="width:'+(o.cl/mxC*100)+'%;background:#94a3b8"></div></div>'+
-'<div class="trk" style="height:5px"><div class="fl" style="width:'+(o.ld/mxC*100)+'%;background:#3b82f6"></div></div>'+
-'<div class="trk" style="height:7px"><div class="fl" style="width:'+(o.sl/mxC*100)+'%;background:#10b981"></div></div></div>';
-tb+='<tr><td>'+o.s+'</td><td>'+o.cl+'</td><td>'+o.co+'</td><td>'+o.sp+'</td><td>'+o.ld+'</td><td><b>'+o.sl+'</b></td><td>'+o.cv+'</td><td style="color:#059669;font-weight:700">'+rub(o.rv)+'</td><td style="color:#dc2626">'+rub(o.ex)+'</td><td>'+o.ca+'</td></tr>';
+function draw() {
+var rawList = [];
+if (city !== "ALL") {
+rawList = (data[city] || []).slice();
+} else {
+var mp = {}, cs = ["Магнитогорск", "Челябинск"];
+for (var c = 0; c < 2; c++) {
+var arr = data[g(cs, c)] || [];
+for (var i = 0; i < arr.length; i++) {
+var x = arr.slice(i, i + 1).pop();
+if (!mp[x.s]) {
+mp[x.s] = { s: x.s, cl: x.cl, co: x.co, sp: x.sp, ld: x.ld, sl: x.sl, rv: x.rv, ex: x.ex, tp: x.tp };
+} else {
+mp[x.s].cl += x.cl; mp[x.s].co += x.co; mp[x.s].sp += x.sp;
+mp[x.s].ld += x.ld; mp[x.s].sl += x.sl; mp[x.s].rv += x.rv; mp[x.s].ex += x.ex;
 }
-document.getElementById("c1").innerHTML=h1;document.getElementById("c2").innerHTML=h2;
-document.getElementById("tbl").innerHTML='<thead><tr><th>Источник</th><th>Звонки</th><th>Консульт.</th><th>Спам</th><th>Заявки</th><th>Продажи</th><th>Конверсия</th><th>Выручка</th><th>Расходы</th><th>Расход/прод.</th></tr></thead><tbody>'+tb+'</tbody>';
+}
+}
+for (var k in mp) {
+if (mp.hasOwnProperty(k)) {
+var o = mp[k];
+o.cv = o.ld > 0 ? pct(o.sl / o.ld * 100) : "0%";
+o.ca = o.sl > 0 ? rub(o.ex / o.sl) : "—";
+rawList.push(o);
+}
+}
+}
+// Фильтр по типу канала
+var list = [];
+for (var i = 0; i < rawList.length; i++) {
+var it = rawList.slice(i, i + 1).pop();
+if (chType === "AD" && it.tp.indexOf("Реклам") === -1) continue;
+if (chType === "TEL" && it.tp.indexOf("телефон") === -1) continue;
+list.push(it);
+}
+list.sort(function(a, b) { return b.rv - a.rv; });
+// Считаем KPI (если выбран фильтр каналов — считаем по отфильтрованным, иначе берём ИТОГО с учётом диспетчера)
+var sm = (chType === "ALL") ? sum[city === "ALL" ? "ИТОГО" : city] : null;
+var tCl = sm ? sm.calls : 0, tLd = sm ? sm.leads : 0, tSl = sm ? sm.sales : 0, tRv = sm ? sm.rev : 0, tEx = sm ? sm.exp : 0;
+if (!sm) {
+for (var i = 0; i < list.length; i++) {
+var o = list.slice(i, i + 1).pop();
+tCl += o.cl; tLd += o.ld; tSl += o.sl; tRv += o.rv; tEx += o.ex;
+}
+}
+var tCv = sm ? sm.conv : (tLd > 0 ? pct(tSl / tLd * 100) : "0%");
+var roi = tEx > 0 ? Math.round((tRv - tEx) / tEx * 100) : 0;
+var avgCheck = tSl > 0 ? tRv / tSl : 0;
+var profit = tRv - tEx;
+document.getElementById("kpis").innerHTML =
+'ВыручкаROI ' + roi.toLocaleString("ru-RU") + '%' + rub(tRv) + 'Средний чек: ' + (avgCheck > 0 ? rub(avgCheck) : "—") + '' +
+'Расходы' + (tRv > 0 ? pct(tEx / tRv * 100) + ' от выр.' : '—') + '' + rub(tEx) + '' + (sm ? 'Включая диспетчера и смены' : 'Только по выбранным каналам') + '' +
+'Чистый валВыр − Расх' + rub(profit) + 'Цена продажи (CAC): ' + (tSl > 0 ? rub(tEx / tSl) : "—") + '' +
+'ПродажиКонв. ' + tCv + '' + tSl + ' шт.Из ' + tLd + ' продажных заявок' +
+'Всего звонковЛид ' + (tCl > 0 ? pct(tLd / tCl * 100) : '0%') + '' + tCl + 'Цена звонка: ' + (tCl > 0 ? rub(tEx / tCl) : "—") + '';
+// Инсайты
+if (list.length > 0) {
+var topRev = list.slice(0, 1).pop();
+var bestRoi = null, bestRoiVal = -999;
+var bestConv = null, bestConvVal = -1;
+for (var i = 0; i < list.length; i++) {
+var o = list.slice(i, i + 1).pop();
+var rVal = o.ex > 0 ? (o.rv - o.ex) / o.ex * 100 : 0;
+if (o.rv > 0 && rVal > bestRoiVal) { bestRoiVal = rVal; bestRoi = o; }
+var cVal = o.ld > 0 ? o.sl / o.ld * 100 : 0;
+if (o.ld >= 3 && cVal > bestConvVal) { bestConvVal = cVal; bestConv = o; }
+}
+document.getElementById("insights").innerHTML =
+'🏆Лидер по выручке' + topRev.s + ' — ' + rub(topRev.rv) + '' + topRev.sl + ' продаж при расходе ' + rub(topRev.ex) + '' +
+(bestRoi ? '🚀Максимальная окупаемость' + bestRoi.s + ' — ROI ' + Math.round(bestRoiVal).toLocaleString("ru-RU") + '%Выручка ' + rub(bestRoi.rv) + ' / Расход ' + rub(bestRoi.ex) + '' : '') +
+(bestConv ? '🎯Лучшая конверсия в продажу' + bestConv.s + ' — ' + pct(bestConvVal) + '' + bestConv.sl + ' продаж из ' + bestConv.ld + ' заявок' : '');
+} else {
+document.getElementById("insights").innerHTML = "";
+}
+// Графики
+var mxM = 1, mxC = 1;
+for (var i = 0; i < list.length; i++) {
+var o = list.slice(i, i + 1).pop();
+if (o.rv > mxM) mxM = o.rv;
+if (o.ex > mxM) mxM = o.ex;
+if (o.cl > mxC) mxC = o.cl;
+}
+var h1 = "", h2 = "", tb = "";
+for (var i = 0; i < list.length; i++) {
+var o = list.slice(i, i + 1).pop();
+var itemRoi = o.ex > 0 ? Math.round((o.rv - o.ex) / o.ex * 100) + "%" : "—";
+var shareRev = tRv > 0 ? pct(o.rv / tRv * 100) : "0%";
+h1 += '' + o.s + ' (' + shareRev + ')' + rub(o.rv) + ' / ' + rub(o.ex) + '' +
+'' +
+'';
+h2 += '' + o.s + 'Зв: ' + o.cl + ' → Заяв: ' + o.ld + ' → Прод: ' + o.sl + ' (' + o.cv + ')' +
+'' +
+'' +
+'';
+var tagHtml = o.tp ? '<span class="tag ' + (o.tp.indexOf("Реклам") !== -1 ? 'tag-ad' : 'tag-tel') + '">' + (o.tp.indexOf("Реклам") !== -1 ? 'Реклама' : 'Телефония') + '' : '';
+tb += '' + o.s + '' + o.cl + '' + o.co + '' + o.sp + '' + o.ld + '' + o.sl + '' + o.cv + '' + rub(o.rv) + '' + shareRev + '' + rub(o.ex) + '' + o.ca + '' + itemRoi + '' + tagHtml + '';
+}
+document.getElementById("c1").innerHTML = h1;
+document.getElementById("c2").innerHTML = h2;
+document.getElementById("tblTitle").textContent = 'Детальная статистика • ' + (city === "ALL" ? "Магнитогорск + Челябинск" : city);
+document.getElementById("tbl").innerHTML =
+'ИсточникЗвонкиКонсульт.СпамЗаявкиПродажиКонверсияВыручкаДоля выр.РасходыЦена прод.ROIТип' +
+'' + tb + '';
 }
 load();
-</script>
-</body>
-</html>
