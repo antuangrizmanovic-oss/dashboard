@@ -101,16 +101,16 @@ var list=[];for(var i=0;i<raw.length;i++){var it=raw.slice(i,i+1).pop();if(chT==
 list.sort(function(a,b){return b.rv-a.rv;});
 var sm=chT==="ALL"?sum[city==="ALL"?"ИТОГО":city]:null,tCl=sm?sm.calls:0,tLd=sm?sm.leads:0,tSl=sm?sm.sales:0,tRv=sm?sm.rev:0,tEx=sm?sm.exp:0;
 if(!sm)for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop();tCl+=o.cl;tLd+=o.ld;tSl+=o.sl;tRv+=o.rv;tEx+=o.ex;}
-var tCv=sm?sm.conv:(tLd>0?pct(tSl/tLd100):"0%"),roi=tEx>0?Math.round((tRv-tEx)/tEx*100):0,kb=document.getElementById("kpis");kb.innerHTML="";
+var tCv=sm?sm.conv:(tLd>0?pct(tSl/tLd*100):"0%"),roi=tEx>0?Math.round((tRv-tEx)/tEx*100):0,kb=document.getElementById("kpis");kb.innerHTML="";
 mkKpi(kb,"Выручка","ROI "+roi.toLocaleString("ru-RU")+"%","kbg",rub(tRv),"#059669","Ср. чек: "+(tSl>0?rub(tRv/tSl):"—"));
-mkKpi(kb,"Расходы",tRv>0?pct(tEx/tRv100)+" от выр.":"—","kbr",rub(tEx),"#dc2626",sm?"С диспетчером и сменами":"По выбранным каналам");
+mkKpi(kb,"Расходы",tRv>0?pct(tEx/tRv*100)+" от выр.":"—","kbr",rub(tEx),"#dc2626",sm?"С диспетчером и сменами":"По выбранным каналам");
 mkKpi(kb,"Чистый вал","Выр − Расх","kbb",rub(tRv-tEx),null,"Цена продажи: "+(tSl>0?rub(tEx/tSl):"—"));
 mkKpi(kb,"Продажи","Конв. "+tCv,"kbg",tSl+" шт.",null,"Из "+tLd+" заявок");
-mkKpi(kb,"Звонки","Лид "+(tCl>0?pct(tLd/tCl100):"0%"),"kbb",String(tCl),null,"Цена звонка: "+(tCl>0?rub(tEx/tCl):"—"));
+mkKpi(kb,"Звонки","Лид "+(tCl>0?pct(tLd/tCl*100):"0%"),"kbb",String(tCl),null,"Цена звонка: "+(tCl>0?rub(tEx/tCl):"—"));
 var ib=document.getElementById("ins");ib.innerHTML="";
 if(list.length>0){
 var top=list.slice(0,1).pop(),bR=null,bRv=-999,bC=null,bCv=-1;
-for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop(),rv=o.ex>0?(o.rv-o.ex)/o.ex100:0,cv=o.ld>0?o.sl/o.ld100:0;if(o.rv>0&&rv>bRv){bRv=rv;bR=o;}if(o.ld>=3&&cv>bCv){bCv=cv;bC=o;}}
+for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop(),rv=o.ex>0?(o.rv-o.ex)/o.ex*100:0,cv=o.ld>0?o.sl/o.ld*100:0;if(o.rv>0&&rv>bRv){bRv=rv;bR=o;}if(o.ld>=3&&cv>bCv){bCv=cv;bC=o;}}
 var insArr=[["🏆","#ecfdf5","Лидер выручки: "+top.s,rub(top.rv)+" ("+top.sl+" прод.)"],bR?["🚀","#eff6ff","Лучший ROI: "+bR.s,Math.round(bRv).toLocaleString("ru-RU")+"% (расх. "+rub(bR.ex)+")"]:null,bC?["🎯","#fef3c7","Макс. конверсия: "+bC.s,pct(bCv)+" ("+bC.sl+" из "+bC.ld+")"]:null];
 for(var j=0;j<insArr.length;j++){var x=insArr.slice(j,j+1).pop();if(!x)continue;var ic=el("div","icard"),ico=el("div","iico",g(x,0));ico.style.background=g(x,1);var bx=el("div");bx.appendChild(el("div","kt",g(x,2)));var v=el("div","",g(x,3));v.style.fontWeight="700";bx.appendChild(v);ic.appendChild(ico);ic.appendChild(bx);ib.appendChild(ic);}
 }
@@ -119,9 +119,9 @@ var c1=document.getElementById("c1"),c2=document.getElementById("c2"),tbl=docume
 var th=el("thead"),hr=el("tr"),cols=["Источник","Звонки","Конс.","Спам","Заявки","Продажи","Конв.","Выручка","Доля","Расходы","Цена прод.","ROI","Тип"];
 for(var h=0;h<cols.length;h++)hr.appendChild(el("th","",g(cols,h)));th.appendChild(hr);tbl.appendChild(th);var tb=el("tbody");
 for(var i=0;i<list.length;i++){
-var o=list.slice(i,i+1).pop(),iRoi=o.ex>0?Math.round((o.rv-o.ex)/o.ex100)+"%":"—",sh=tRv>0?pct(o.rv/tRv100):"0%";
-var r1=el("div","brow"),l1=el("div","blbl");l1.appendChild(el("span","",o.s+" ("+sh+")"));l1.appendChild(el("span","bval",rub(o.rv)+" / "+rub(o.ex)));r1.appendChild(l1);r1.appendChild(mkBar(o.rv/mxM100,"#10b981",8));r1.appendChild(mkBar(o.ex/mxM100,"#ef4444",5));c1.appendChild(r1);
-var r2=el("div","brow"),l2=el("div","blbl");l2.appendChild(el("span","",o.s));l2.appendChild(el("span","bval","Зв:"+o.cl+" → Заяв:"+o.ld+" → Прод:"+o.sl+" ("+o.cv+")"));r2.appendChild(l2);r2.appendChild(mkBar(o.cl/mxC100,"#94a3b8",5));r2.appendChild(mkBar(o.ld/mxC100,"#3b82f6",5));r2.appendChild(mkBar(o.sl/mxC*100,"#10b981",7));c2.appendChild(r2);
+var o=list.slice(i,i+1).pop(),iRoi=o.ex>0?Math.round((o.rv-o.ex)/o.ex*100)+"%":"—",sh=tRv>0?pct(o.rv/tRv*100):"0%";
+var r1=el("div","brow"),l1=el("div","blbl");l1.appendChild(el("span","",o.s+" ("+sh+")"));l1.appendChild(el("span","bval",rub(o.rv)+" / "+rub(o.ex)));r1.appendChild(l1);r1.appendChild(mkBar(o.rv/mxM*100,"#10b981",8));r1.appendChild(mkBar(o.ex/mxM*100,"#ef4444",5));c1.appendChild(r1);
+var r2=el("div","brow"),l2=el("div","blbl");l2.appendChild(el("span","",o.s));l2.appendChild(el("span","bval","Зв:"+o.cl+" → Заяв:"+o.ld+" → Прод:"+o.sl+" ("+o.cv+")"));r2.appendChild(l2);r2.appendChild(mkBar(o.cl/mxC*100,"#94a3b8",5));r2.appendChild(mkBar(.ld/mxC*100,"#3b82f6",5));r2.appendChild(mkBar(o.sl/mxC*100,"#10b981",7));c2.appendChild(r2);
 var tr=el("tr");tr.appendChild(el("td","",o.s));tr.appendChild(el("td","",String(o.cl)));tr.appendChild(el("td","",String(o.co)));tr.appendChild(el("td","",String(o.sp)));tr.appendChild(el("td","",String(o.ld)));
 var tdS=el("td","",String(o.sl));tdS.style.fontWeight="700";tr.appendChild(tdS);tr.appendChild(el("td","",o.cv));
 var tdR=el("td","",rub(o.rv));tdR.style.color="#059669";tdR.style.fontWeight="700";tr.appendChild(tdR);tr.appendChild(el("td","",sh));
