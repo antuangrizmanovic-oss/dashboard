@@ -101,7 +101,7 @@ var list=[];for(var i=0;i<raw.length;i++){var it=raw.slice(i,i+1).pop();if(chT==
 list.sort(function(a,b){return b.rv-a.rv;});
 var sm=chT==="ALL"?sum[city==="ALL"?"ИТОГО":city]:null,tCl=sm?sm.calls:0,tLd=sm?sm.leads:0,tSl=sm?sm.sales:0,tRv=sm?sm.rev:0,tEx=sm?sm.exp:0;
 if(!sm)for(var i=0;i<list.length;i++){var o=list.slice(i,i+1).pop();tCl+=o.cl;tLd+=o.ld;tSl+=o.sl;tRv+=o.rv;tEx+=o.ex;}
-var tCv=sm?sm.conv:(tLd>0?pct(tSl/tLd100):"0%"),roi=tEx>0?Math.round((tRv-tEx)/tEx100):0,kb=document.getElementById("kpis");kb.innerHTML="";
+var tCv=sm?sm.conv:(tLd>0?pct(tSl/tLd100):"0%"),roi=tEx>0?Math.round((tRv-tEx)/tEx*100):0,kb=document.getElementById("kpis");kb.innerHTML="";
 mkKpi(kb,"Выручка","ROI "+roi.toLocaleString("ru-RU")+"%","kbg",rub(tRv),"#059669","Ср. чек: "+(tSl>0?rub(tRv/tSl):"—"));
 mkKpi(kb,"Расходы",tRv>0?pct(tEx/tRv100)+" от выр.":"—","kbr",rub(tEx),"#dc2626",sm?"С диспетчером и сменами":"По выбранным каналам");
 mkKpi(kb,"Чистый вал","Выр − Расх","kbb",rub(tRv-tEx),null,"Цена продажи: "+(tSl>0?rub(tEx/tSl):"—"));
