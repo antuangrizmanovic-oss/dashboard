@@ -121,7 +121,7 @@ for(var h=0;h<cols.length;h++)hr.appendChild(el("th","",g(cols,h)));th.appendChi
 for(var i=0;i<list.length;i++){
 var o=list.slice(i,i+1).pop(),iRoi=o.ex>0?Math.round((o.rv-o.ex)/o.ex*100)+"%":"—",sh=tRv>0?pct(o.rv/tRv*100):"0%";
 var r1=el("div","brow"),l1=el("div","blbl");l1.appendChild(el("span","",o.s+" ("+sh+")"));l1.appendChild(el("span","bval",rub(o.rv)+" / "+rub(o.ex)));r1.appendChild(l1);r1.appendChild(mkBar(o.rv/mxM*100,"#10b981",8));r1.appendChild(mkBar(o.ex/mxM*100,"#ef4444",5));c1.appendChild(r1);
-var r2=el("div","brow"),l2=el("div","blbl");l2.appendChild(el("span","",o.s));l2.appendChild(el("span","bval","Зв:"+o.cl+" → Заяв:"+o.ld+" → Прод:"+o.sl+" ("+o.cv+")"));r2.appendChild(l2);r2.appendChild(mkBar(o.cl/mxC*100,"#94a3b8",5));r2.appendChild(mkBar(.ld/mxC*100,"#3b82f6",5));r2.appendChild(mkBar(o.sl/mxC*100,"#10b981",7));c2.appendChild(r2);
+var r2=el("div","brow"),l2=el("div","blbl");l2.appendChild(el("span","",o.s));l2.appendChild(el("span","bval","Зв:"+o.cl+" → Заяв:"+o.ld+" → Прод:"+o.sl+" ("+o.cv+")"));r2.appendChild(l2);r2.appendChild(mkBar(o.cl/mxC*100,"#94a3b8",5));r2.appendChild(mkBar(o.ld/mxC*100,"#3b82f6",5));r2.appendChild(mkBar(o.sl/mxC*100,"#10b981",7));c2.appendChild(r2);
 var tr=el("tr");tr.appendChild(el("td","",o.s));tr.appendChild(el("td","",String(o.cl)));tr.appendChild(el("td","",String(o.co)));tr.appendChild(el("td","",String(o.sp)));tr.appendChild(el("td","",String(o.ld)));
 var tdS=el("td","",String(o.sl));tdS.style.fontWeight="700";tr.appendChild(tdS);tr.appendChild(el("td","",o.cv));
 var tdR=el("td","",rub(o.rv));tdR.style.color="#059669";tdR.style.fontWeight="700";tr.appendChild(tdR);tr.appendChild(el("td","",sh));
